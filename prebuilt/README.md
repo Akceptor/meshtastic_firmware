@@ -5,6 +5,8 @@ Binaries built from this branch. The suffix records any non-default build flags.
 ## Contents
 
 ### 2.7.26.1b6fd3a — ESP32-WROOM-32U Dual Ra-01 Bridge (868 + 433 MHz)
+• ESP32-WROOM-32U: https://s.click.aliexpress.com/e/_c3Q3gJUO
+• Ra-01 / Ra-01H: https://s.click.aliexpress.com/e/_c2Qzdr9u
 
 | File | Board | Notes |
 |---|---|---|
