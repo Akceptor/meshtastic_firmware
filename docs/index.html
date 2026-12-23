@@ -156,6 +156,18 @@
       border: 1px solid var(--border);
       display: block;
     }
+    .parts-list {
+      margin: 0.65rem 0 0.45rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .parts-list a {
+      text-decoration: none;
+    }
+    .parts-list a:hover {
+      text-decoration: underline;
+    }
     .pinout-note {
       margin: 0.5rem 0 0;
       font-size: 0.82rem;
@@ -223,11 +235,6 @@
           * Diagram typo note: on this image the left-header pin between <code>25</code> and <code>27</code> is mislabelled <code>23</code> — it is actually <strong>GPIO 26</strong> (the real <code>IO23</code> is on the top of the right header under <code>GND</code>).
           Add a 10–100 µF decoupling cap near each radio's <code>3V3</code>/<code>GND</code>.
         </p>
-        <p class="pinout-note" style="margin-top:0.65rem">
-          Parts:
-          <a href="https://s.click.aliexpress.com/e/_c3Q3gJUO" target="_blank" rel="noopener noreferrer">ESP32-WROOM-32U</a> ·
-          <a href="https://s.click.aliexpress.com/e/_c2Qzdr9u" target="_blank" rel="noopener noreferrer">Ra-01 / Ra-01H</a>
-        </p>
       </section>
     </div>
 
@@ -247,6 +254,10 @@
         version: "2.7.26.1b6fd3a",
         file: "firmware-esp32_ra01_dual-2.7.26.1b6fd3a.factory.bin",
         notes: "Dual SX127x/RF95 simulcast bridge. Radio 1 follows config.lora (set EU_868); Radio 2 is locked to 433.125 MHz. SPI: SCK 18, MISO 19, MOSI 23 | R1: CS 27, RST 14, DIO0 26, DIO1 25 | R2: CS 17, RST 16, DIO0 32, DIO1 33.",
+        parts: [
+          { label: "ESP32-WROOM-32U", url: "https://s.click.aliexpress.com/e/_c3Q3gJUO" },
+          { label: "Ra-01 / Ra-01H", url: "https://s.click.aliexpress.com/e/_c2Qzdr9u" }
+        ],
         warning: ""
       },
       {
@@ -339,10 +350,16 @@
     function update() {
       const t = TARGETS.find(x => x.id === select.value) || TARGETS[0];
       installer.setAttribute("manifest", `manifests/${t.id}.json`);
+      const partsHtml = t.parts
+        ? `<div class="parts-list">Parts: ` +
+          t.parts.map(p => `<a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.label}</a>`).join(" · ") +
+          `</div>`
+        : "";
       details.innerHTML =
         `<span class="badge">${t.chip}</span>` +
         `<span class="badge">${t.version}</span>` +
         `<div style="margin-top:0.5rem">${t.notes}</div>` +
+        partsHtml +
         `<div style="margin-top:0.35rem">File: <code>${t.file}</code></div>`;
       if (t.warning) {
         warning.textContent = t.warning;
