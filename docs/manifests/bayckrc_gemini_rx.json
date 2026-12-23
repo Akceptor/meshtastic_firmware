@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic BAYCKRC Dual Band Gemini RX",
+  "version": "2.7.26.3e5952e",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-bayckrc_gemini_rx-2.7.26.3e5952e.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

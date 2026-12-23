@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic ESP32 SX12xx Dual (single radio)",
+  "version": "2.7.26.75258da",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-esp32_sx12xx_dual_single-2.7.26.75258da.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

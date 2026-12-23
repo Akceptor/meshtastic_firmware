@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic LILYGO T-LoRa V2.1-1.6",
+  "version": "2.7.26.67b8ed0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-tlora-v2-1-1_6-2.7.26.67b8ed0.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

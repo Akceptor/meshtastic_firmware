@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic EMAX 900 TX OLED",
+  "version": "2.7.26.59f5439",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-emax_900_tx_oled-2.7.26.59f5439.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

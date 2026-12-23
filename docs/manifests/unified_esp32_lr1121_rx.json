@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic Unified ESP32 LR1121 RX",
+  "version": "2.7.26.77fec45",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-unified_esp32_lr1121_rx-2.7.26.77fec45.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

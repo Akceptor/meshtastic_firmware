@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic Unified ESP32-C3 LR1121 RX",
+  "version": "2.7.26.9f12caf",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        { "path": "../firmware/firmware-unified_esp32c3_lr1121_rx-2.7.26.9f12caf.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

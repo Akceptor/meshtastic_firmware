@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic esp32_ra01_dual (868 + 433 MHz)",
+  "version": "2.7.26.1b6fd3a",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-esp32_ra01_dual-2.7.26.1b6fd3a.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

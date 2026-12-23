@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meshtastic Web Flasher — Dual-Band &amp; ELRS Builds</title>
+  <script
+    type="module"
+    src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"
+  ></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --border: #2a3040;
+      --text: #e6e9f0;
+      --muted: #98a2b3;
+      --accent: #67ea94;
+      --warn-bg: #2a2114;
+      --warn-border: #8a6423;
+      --warn-text: #f3c677;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    main {
+      width: 100%;
+      max-width: 640px;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
+    }
+    .subtitle {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10131b;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .meta {
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .meta code {
+      background: #10131b;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 0.85em;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+    .warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.85rem;
+      margin: 0.85rem 0;
+    }
+    .actions {
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    esp-web-install-button button {
+      background: var(--accent);
+      color: #0b1410;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.2rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .footer {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Meshtastic Web Flasher</h1>
+    <p class="subtitle">Prebuilt factory images from <code>Akceptor/meshtastic_firmware</code> (<code>develop-2.7.26</code>).</p>
+
+    <div class="card">
+      <label for="target">Firmware target</label>
+      <select id="target"></select>
+
+      <div class="meta" id="details"></div>
+      <div class="warn" id="warning" hidden></div>
+
+      <div class="actions">
+        <esp-web-install-button id="installer">
+          <button slot="activate">Connect &amp; Flash</button>
+          <span slot="unsupported">Your browser does not support Web Serial. Use Chrome or Edge.</span>
+          <span slot="not-allowed">Web Serial requires HTTPS or localhost.</span>
+        </esp-web-install-button>
+      </div>
+    </div>
+
+    <p class="footer">
+      Flashes the standalone <code>.factory.bin</code> image at offset <code>0x0</code> (bootloader + partitions + app).
+      Use Chrome, Edge, or Opera over HTTPS (or <code>localhost</code>).
+      Full notes and pinouts in <a href="https://github.com/Akceptor/meshtastic_firmware/blob/develop-2.7.26/prebuilt/README.md">prebuilt/README.md</a>.
+    </p>
+  </main>
+
+  <script>
+    const TARGETS = [
+      {
+        id: "esp32_ra01_dual",
+        name: "ESP32-WROOM-32U Dual Ra-01 Bridge (868 + 433 MHz)",
+        chip: "ESP32",
+        version: "2.7.26.1b6fd3a",
+        file: "firmware-esp32_ra01_dual-2.7.26.1b6fd3a.factory.bin",
+        notes: "Dual SX127x/RF95 simulcast bridge. Radio 1 follows config.lora (set EU_868); Radio 2 is locked to 433.125 MHz. SPI: SCK 18, MISO 19, MOSI 23 | R1: CS 27, RST 14, DIO0 26, DIO1 25 | R2: CS 17, RST 16, DIO0 32, DIO1 33.",
+        warning: ""
+      },
+      {
+        id: "bayckrc_gemini_rx",
+        name: "BAYCKRC Dual Band Gemini RX (2x LR1121)",
+        chip: "ESP32",
+        version: "2.7.26.3e5952e",
+        file: "firmware-bayckrc_gemini_rx-2.7.26.3e5952e.factory.bin",
+        notes: "Primary radio follows region config; secondary LR1121 locked to 433.125 MHz. Power-cycle after flashing.",
+        warning: "Overwrites ExpressLRS / ElrsDual bootloader. For dual-boot, flash the .ota.bin to a slot offset instead."
+      },
+      {
+        id: "bayckrc_dual_band",
+        name: "BAYCKRC Dual Band TX (2x LR1120)",
+        chip: "ESP32",
+        version: "2.7.26.3e5952e",
+        file: "firmware-bayckrc_dual_band-2.7.26.3e5952e.factory.bin",
+        notes: "Dual LR1120 TX with external PA on primary radio; secondary locked to 433.125 MHz.",
+        warning: "Overwrites ExpressLRS / ElrsDual bootloader."
+      },
+      {
+        id: "esp32_sx12xx_dual_single",
+        name: "ESP32 SX12xx Dual (single radio)",
+        chip: "ESP32",
+        version: "2.7.26.75258da",
+        file: "firmware-esp32_sx12xx_dual_single-2.7.26.75258da.factory.bin",
+        notes: "Dual SX127x footprint running primary radio only (second CS held high).",
+        warning: ""
+      },
+      {
+        id: "unified_esp32_lr1121_rx",
+        name: "ExpressLRS Unified ESP32 LR1121 RX",
+        chip: "ESP32",
+        version: "2.7.26.77fec45",
+        file: "firmware-unified_esp32_lr1121_rx-2.7.26.77fec45.factory.bin",
+        notes: "Single LR1121 RX. 22 dBm max; avoid 1–14 dBm TX power.",
+        warning: "Overwrites ExpressLRS / ElrsDual bootloader."
+      },
+      {
+        id: "unified_esp32c3_lr1121_rx",
+        name: "ExpressLRS Unified ESP32-C3 LR1121 RX",
+        chip: "ESP32-C3",
+        version: "2.7.26.9f12caf",
+        file: "firmware-unified_esp32c3_lr1121_rx-2.7.26.9f12caf.factory.bin",
+        notes: "BAYCKRC C3 900/2400 Dual Band Nano RX. 22 dBm max; avoid 1–14 dBm TX power.",
+        warning: "Overwrites ExpressLRS / ElrsDual bootloader."
+      },
+      {
+        id: "emax_900_tx_oled",
+        name: "EMAX 900 TX OLED",
+        chip: "ESP32",
+        version: "2.7.26.59f5439",
+        file: "firmware-emax_900_tx_oled-2.7.26.59f5439.factory.bin",
+        notes: "EMAX Aeris Link 900 MHz TX module.",
+        warning: "Overwrites ExpressLRS / ElrsDual bootloader."
+      },
+      {
+        id: "radiomaster_tx15_internal",
+        name: "RadioMaster TX15 (internal)",
+        chip: "ESP32",
+        version: "2.7.26.81c6d2b",
+        file: "firmware-radiomaster_tx15_internal-2.7.26.81c6d2b.factory.bin",
+        notes: "Internal RF module build for RadioMaster TX15.",
+        warning: "Overwrites ExpressLRS / ElrsDual bootloader."
+      },
+      {
+        id: "tlora-v2-1-1_6",
+        name: "LILYGO T-LoRa V2.1-1.6",
+        chip: "ESP32",
+        version: "2.7.26.67b8ed0",
+        file: "firmware-tlora-v2-1-1_6-2.7.26.67b8ed0.factory.bin",
+        notes: "Standalone factory image for T-LoRa V2.1-1.6.",
+        warning: ""
+      }
+    ];
+
+    const select = document.getElementById("target");
+    const details = document.getElementById("details");
+    const warning = document.getElementById("warning");
+    const installer = document.getElementById("installer");
+
+    for (const t of TARGETS) {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = `${t.name} (${t.version})`;
+      select.appendChild(opt);
+    }
+
+    function update() {
+      const t = TARGETS.find(x => x.id === select.value) || TARGETS[0];
+      installer.setAttribute("manifest", `manifests/${t.id}.json`);
+      details.innerHTML =
+        `<span class="badge">${t.chip}</span>` +
+        `<span class="badge">${t.version}</span>` +
+        `<div style="margin-top:0.5rem">${t.notes}</div>` +
+        `<div style="margin-top:0.35rem">File: <code>${t.file}</code></div>`;
+      if (t.warning) {
+        warning.textContent = t.warning;
+        warning.hidden = false;
+      } else {
+        warning.hidden = true;
+      }
+    }
+
+    select.addEventListener("change", update);
+    update();
+  </script>
+</body>
+</html>

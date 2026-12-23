@@ -1,0 +1,13 @@
+{
+  "name": "Meshtastic RadioMaster TX15 (internal)",
+  "version": "2.7.26.81c6d2b",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../firmware/firmware-radiomaster_tx15_internal-2.7.26.81c6d2b.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}
