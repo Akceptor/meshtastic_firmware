@@ -6,6 +6,7 @@ on:
       - develop-2.7.26
     paths:
       - "docs/index.html"
+      - "docs/assets/**"
       - "docs/manifests/**"
       - "prebuilt/*.factory.bin"
       - ".github/workflows/deploy-flasher.yml"
@@ -30,8 +31,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble site
         run: |
-          mkdir -p _site/firmware _site/manifests
+          mkdir -p _site/firmware _site/manifests _site/assets
           cp docs/index.html _site/
+          cp docs/assets/* _site/assets/
           cp docs/manifests/*.json _site/manifests/
           cp prebuilt/*.factory.bin _site/firmware/
       - uses: actions/upload-pages-artifact@v3
