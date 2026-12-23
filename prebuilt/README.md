@@ -4,6 +4,46 @@ Binaries built from this branch. The suffix records any non-default build flags.
 
 ## Contents
 
+### 2.7.26.1b6fd3a — ESP32-WROOM-32U Dual Ra-01 Bridge (868 + 433 MHz)
+
+| File | Board | Notes |
+|---|---|---|
+| `firmware-esp32_ra01_dual-2.7.26.1b6fd3a.factory.bin` | ESP32-WROOM-32U (38-pin DevKit) + 2× Ra-01/Ra-01H (SX127x) | Full image incl. bootloader + partitions. Flash to offset `0x0`. |
+| `firmware-esp32_ra01_dual-2.7.26.1b6fd3a.ota.bin` | ESP32-WROOM-32U (38-pin DevKit) + 2× Ra-01/Ra-01H (SX127x) | App only (OTA / app partition). |
+
+Simulcast bridge: the primary SX127x follows `config.lora` (set region to **`EU_868`**) and
+the second SX127x is locked to **433.125 MHz**. Both radios receive into the same router and
+share the same modem preset (SF/BW/CR/syncWord); every outgoing TX/rebroadcast is sent on both
+radios. Fail-closed: if either radio fails to init, both are disabled.
+
+**Power:** both modules are **3.3V only** (never 5V). Add a 10–100 µF decoupling cap near each
+module's `3V3`/`GND` so dual TX doesn't brown out the devboard regulator.
+
+| Signal | Radio 1 (868 MHz, primary) | Radio 2 (433 MHz, fixed 433.125 MHz) | DevKit header (USB bottom) |
+|---|---|---|---|
+| `SCK` | GPIO 18 | GPIO 18 (shared) | Right |
+| `MISO` | GPIO 19 | GPIO 19 (shared) | Right |
+| `MOSI` | GPIO 23 | GPIO 23 (shared) | Right |
+| `NSS / CS` | GPIO 27 | GPIO 17 | R1: Left / R2: Right |
+| `RST` | GPIO 14 | GPIO 16 | R1: Left / R2: Right |
+| `DIO0` | GPIO 26 | GPIO 32 | Left |
+| `DIO1` | GPIO 25 | GPIO 33 | Left |
+| `VCC` | 3.3V | 3.3V | Left |
+| `GND` | GND | GND | Left / Right |
+
+Built with:
+
+```
+pio run -e esp32_ra01_dual
+```
+
+Flash:
+
+```
+esptool.py --chip esp32 --port <PORT> --baud 460800 \
+  write_flash 0x0 firmware-esp32_ra01_dual-2.7.26.1b6fd3a.factory.bin
+```
+
 ### 2.7.26.3e5952e — BAYCKRC 900/2400 Dual Band Gemini RX
 
 | File | Board | Notes |

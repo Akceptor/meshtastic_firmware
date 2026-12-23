@@ -13,7 +13,7 @@ class RF95Interface : public RadioLibInterface
 
   public:
     RF95Interface(LockingArduinoHal *hal, RADIOLIB_PIN_TYPE cs, RADIOLIB_PIN_TYPE irq, RADIOLIB_PIN_TYPE rst,
-                  RADIOLIB_PIN_TYPE busy);
+                  RADIOLIB_PIN_TYPE busy, bool isSecondary = false, float fixedFreqOverride = 0);
 
     // TODO: Verify that this irq flag works with RFM95 / SX1276 radios the way it used to
     bool isIRQPending() override { return lora->getIRQFlags() & RADIOLIB_SX127X_MASK_IRQ_FLAG_VALID_HEADER; }
@@ -70,6 +70,8 @@ class RF95Interface : public RadioLibInterface
     uint32_t getPacketTime(uint32_t pl, bool received) override { return computePacketTime(*lora, pl, received); }
 
   private:
+    float fixedFreqOverride = 0;
+
     /** Some boards require GPIO control of tx vs rx paths */
     void setTransmitEnable(bool txon);
 };

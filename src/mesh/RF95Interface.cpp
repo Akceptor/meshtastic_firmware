@@ -133,8 +133,8 @@ static void updateFanState(int8_t requestedPowerDbm)
 #endif
 
 RF95Interface::RF95Interface(LockingArduinoHal *hal, RADIOLIB_PIN_TYPE cs, RADIOLIB_PIN_TYPE irq, RADIOLIB_PIN_TYPE rst,
-                             RADIOLIB_PIN_TYPE busy)
-    : RadioLibInterface(hal, cs, irq, rst, busy)
+                             RADIOLIB_PIN_TYPE busy, bool isSecondary, float fixedFreqOverride_)
+    : RadioLibInterface(hal, cs, irq, rst, busy, nullptr, isSecondary), fixedFreqOverride(fixedFreqOverride_)
 {
     LOG_DEBUG("RF95Interface(cs=%d, irq=%d, rst=%d, busy=%d)", cs, irq, rst, busy);
 }
@@ -242,12 +242,13 @@ bool RF95Interface::init()
 #endif
     setTransmitEnable(false);
 
-    int res = lora->begin(getFreq(), bw, sf, cr, syncWord, power, preambleLength);
+    float radioFreq = fixedFreqOverride > 0 ? fixedFreqOverride : getFreq();
+    int res = lora->begin(radioFreq, bw, sf, cr, syncWord, power, preambleLength);
     LOG_INFO("RF95 init result %d", res);
     if (res == RADIOLIB_ERR_CHIP_NOT_FOUND || res == RADIOLIB_ERR_SPI_CMD_FAILED)
         return false;
 
-    LOG_INFO("Frequency set to %f", getFreq());
+    LOG_INFO("Frequency set to %f", radioFreq);
     LOG_INFO("Bandwidth set to %f", bw);
     LOG_INFO("Power output set to %d", power);
 #if defined(RADIOMASTER_900_BANDIT_NANO) || defined(RADIOMASTER_900_BANDIT) || defined(EMAX_900_TX_OLED)
@@ -307,7 +308,7 @@ bool RF95Interface::reconfigure()
         LOG_ERROR("RF95 setPreambleLength %s%d", radioLibErr, err);
     assert(err == RADIOLIB_ERR_NONE);
 
-    err = lora->setFrequency(getFreq());
+    err = lora->setFrequency(fixedFreqOverride > 0 ? fixedFreqOverride : getFreq());
     if (err != RADIOLIB_ERR_NONE)
         RECORD_CRITICALERROR(meshtastic_CriticalErrorCode_INVALID_RADIO_SETTING);
 
@@ -390,7 +391,7 @@ void RF95Interface::startReceive()
     isReceiving = true;
 
     // Must be done AFTER, starting receive, because startReceive clears (possibly stale) interrupt pending register bits
-    enableInterrupt(isrRxLevel0);
+    enableInterrupt(isSecondaryRadio ? isrRxLevel0Secondary : isrRxLevel0);
     checkRxDoneIrqFlag();
 }
 

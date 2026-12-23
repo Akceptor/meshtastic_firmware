@@ -13,12 +13,22 @@
 #include "PowerMon.h"
 #include "RadioLibInterface.h"
 #ifdef BAYCKRC_SECOND_RADIO_FREQ_MHZ
-#ifdef USE_LR1121
+#if defined(USE_LR1121)
 #include "mesh/LR1121Interface.h"
 typedef LR1121Interface SecondRadioInterface;
 #define SECOND_RADIO_IRQ_PIN LR1121_IRQ_PIN_2
 #define SECOND_RADIO_NRESET_PIN LR1121_NRESET_PIN_2
 #define SECOND_RADIO_BUSY_PIN LR1121_BUSY_PIN_2
+#elif defined(USE_RF95)
+#include "mesh/RF95Interface.h"
+typedef RF95Interface SecondRadioInterface;
+#define SECOND_RADIO_IRQ_PIN LORA_DIO0_2
+#define SECOND_RADIO_NRESET_PIN LORA_RESET_2
+#ifdef LORA_DIO1_2
+#define SECOND_RADIO_BUSY_PIN LORA_DIO1_2
+#else
+#define SECOND_RADIO_BUSY_PIN RADIOLIB_NC
+#endif
 #else
 #include "mesh/LR1120Interface.h"
 typedef LR1120Interface SecondRadioInterface;
