@@ -31,11 +31,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble site
         run: |
-          mkdir -p _site/firmware _site/manifests _site/assets
-          cp docs/index.html _site/
-          cp docs/assets/* _site/assets/
-          cp docs/manifests/*.json _site/manifests/
-          cp prebuilt/*.factory.bin _site/firmware/
+          mkdir -p _site/bridge/firmware _site/bridge/manifests _site/bridge/assets
+          cp docs/index.html _site/bridge/
+          cp docs/assets/* _site/bridge/assets/
+          cp docs/manifests/*.json _site/bridge/manifests/
+          cp prebuilt/*.factory.bin _site/bridge/firmware/
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./bridge/"><title>868 &lt;== Meshtastic ==&gt; 433</title><a href="./bridge/">Open Bridge Flasher</a>\n' > _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
